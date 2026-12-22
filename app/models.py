@@ -57,7 +57,7 @@ class User(Base):
 
 class Token(Base):
     __tablename__ = "tokens"
-    token_hash: Mapped[str] = mapped_column(primary_key=True)  # never store raw tokens
+    token_hash: Mapped[str] = mapped_column(primary_key=True)  # turning raw tokens to hashed(never store raw tokens)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
 
 
