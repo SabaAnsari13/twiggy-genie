@@ -106,3 +106,6 @@ def eval_token(body: Profile, db: Session = Depends(get_db)):
     token = issue_token(db, user)
     db.commit()
     return {"token": token}
+
+from app.routes import register
+register(app)
