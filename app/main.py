@@ -109,3 +109,6 @@ def eval_token(body: Profile, db: Session = Depends(get_db)):
 
 from app.routes import register
 register(app)
+
+from app.mcp_server import register as register_mcp
+register_mcp(app)
