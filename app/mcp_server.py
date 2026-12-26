@@ -92,7 +92,7 @@ def search_restaurants(ctx: Context, query: str | None = None, cuisine: str | No
                        veg_only: bool = False, max_price: int | None = None,
                        min_rating: float | None = None, max_eta: int | None = None,
                        min_spice: int | None = None) -> list[Restaurant]:
-    """Search open restaurants. Results already respect the user's diet and allergens."""
+    """Search open restaurants. query is ONE dish name or restaurant name, not both. Use get_menu for a full menu. Results already respect the user's diet and allergens."""
     return run(ctx, commerce.search, query, cuisine, veg_only, max_price, min_rating, max_eta, min_spice)
 
 

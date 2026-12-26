@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Twiggy Genie</h1>
+  <nav id="nav" hidden><button id="editProfile">Profile</button><button id="logout">Log out</button></nav>
+</header>
+
+<form id="account" class="panel" hidden>
+  <h2 id="formTitle"></h2>
+  <label class="auth">Email <input name="email" type="email" autocomplete="email"></label>
+  <label class="auth">Password (8 or more characters) <input name="password" type="password" minlength="8"></label>
+  <div id="details">
+    <label>Delivery address <input name="address" minlength="3"></label>
+    <label>City <select name="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select></label>
+    <label>Diet <select name="diet"><option value="veg">Vegetarian<option value="jain">Jain<option value="eggetarian">Eggetarian<option value="nonveg">Non-vegetarian</select></label>
+    <label>Budget per order (Rs) <input name="budget" type="number" min="1" value="500"></label>
+    <fieldset id="allergens"><legend>Allergies</legend></fieldset>
+  </div>
+  <p id="formError" class="error"></p>
+  <button class="primary" id="save"></button>
+  <button type="button" id="switch"></button>
+</form>
+
+<main id="app" hidden>
+  <section class="chat">
+    <div id="log" aria-live="polite"></div>
+    <form id="composer">
+      <input id="input" placeholder="Try: spicy paneer under Rs 300" maxlength="1000" autocomplete="off" required>
+      <button class="primary">Send</button>
+    </form>
+  </section>
+  <aside><div class="slip"><h2>Your cart</h2><div id="cart"></div></div></aside>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

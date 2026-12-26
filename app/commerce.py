@@ -1,7 +1,8 @@
 """All ordering rules live here, so REST, MCP and Genie share them."""
 import math
+import os
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from sqlalchemy import delete, select
 
@@ -20,7 +21,8 @@ def now():
 
 
 def is_open(r):
-    t = now().astimezone(IST).time()
+    fake = os.getenv("TEST_TIME")  # e.g. 13:00, for night testing only
+    t = time.fromisoformat(fake) if fake else now().astimezone(IST).time()
     if r.opens <= r.closes:
         in_hours = r.opens <= t < r.closes
     else:  # crosses midnight, e.g. 18:00-02:00
@@ -64,7 +66,7 @@ def search(db, user, query=None, cuisine=None, veg_only=False, max_price=None,
     for d, r in rows:
         minutes = eta(user, r, d.prep_minutes)
         if (not is_open(r) or problem(user, d)
-                or (query and query.lower() not in d.name.lower())
+                or (query and query.lower() not in d.name.lower() and query.lower() not in r.name.lower())
                 or (cuisine and cuisine.lower() != r.cuisine.lower())
                 or (veg_only and d.veg_type != "veg")
                 or (max_price is not None and d.price > max_price)

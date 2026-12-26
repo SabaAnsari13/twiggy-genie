@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -112,3 +113,17 @@ register(app)
 
 from app.mcp_server import register as register_mcp
 register_mcp(app)
+
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.genie import router as genie_router
+
+app.include_router(genie_router)
+STATIC = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(STATIC / "index.html")
