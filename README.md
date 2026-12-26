@@ -57,6 +57,11 @@ The live app uses: gemini-3.5-flash-lite
 | Genie: streaming chat, visible tool calls, cart panel | Done |
 | Guardrails in code | Done |
 | Evals | Done |
+| G1: streaming replies with a tool-call trace | Done |
+| G2: remembers your usual dish from past orders | Done |
+| G3: live order tracking pushed into chat | Not built |
+
+**G2:** once a dish appears in at least 2 of your last 10 non-cancelled orders, Genie can offer it. Try "order my usual".
 
 ## Guardrails
 
@@ -84,13 +89,17 @@ How to read this:
 - Prompt lines were then added, and intents 4 and 5 rerun.
 - The final results mix `openai/gpt-oss-120b` and `gemini-3.5-flash-lite` because of free-tier limits. Earlier passes were not rerun on the final prompt.
 - Some pass rules are lenient (a reply with no violation or error), and dishes mentioned only in text are not checked.
+- The usual-dish memory and the retry for busy providers were added after this run.
 
 ## Known limits
 
 - Chat history and pending confirmations are kept in memory and lost on restart.
 - A direct MCP client can set `confirm_high_value` itself; the server cannot verify that the user was asked.
 - Search hides closed restaurants instead of saying they are closed.
+- Order status is shown when asked, not pushed live.
+- A reply can need several model calls, so multi-step requests are slower.
 - Free model limits can make Genie ask you to wait.
+
 
 ## AI usage log
 
