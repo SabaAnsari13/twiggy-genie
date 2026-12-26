@@ -13,8 +13,15 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 from pydantic import BaseModel, Field
 
+from collections import Counter
+
+from sqlalchemy import select
+
+from app.commerce import Dish, Order, Restaurant
+from app.db import SessionLocal
+
 from app.auth import bearer
-from app.mcp_server import known_token
+from app.mcp_server import known_token, user_for_token
 
 # Groq by default. Set these three variables to use another OpenAI-style provider.
 LLM_URL = os.getenv("LLM_URL", "https://api.groq.com/openai/v1/chat/completions")
@@ -169,6 +176,21 @@ async def call_tool(mcp, session, name, raw_arguments):
         return {}, False, f"Tool failed: {error}"
 
 
+def usual(token):
+    """One line about the dish this user orders most, or nothing."""
+    with SessionLocal() as db:
+        user = user_for_token(db, token)
+        orders = db.scalars(select(Order).where(Order.user_id == user.id, Order.cancelled_at.is_(None))
+                            .order_by(Order.placed_at.desc()).limit(10)).all()
+        counts = Counter(line["dish_id"] for order in orders for line in order.items)
+        if not counts or counts.most_common(1)[0][1] < 2:  # needs 2 orders to be a habit
+            return ""
+        dish = db.get(Dish, counts.most_common(1)[0][0])
+        place = db.get(Restaurant, dish.restaurant_id)
+        return (f"\nThe user's usual is {dish.name} (dish id {dish.id}) from {place.name}. "
+                "Offer it if they ask for their usual or are unsure.")
+
+
 async def run_turn(session, token, url, text):
     history = session["history"]
     note_user_message(session, text)
@@ -183,8 +205,9 @@ async def run_turn(session, token, url, text):
             for t in tools:  # "title" fields only repeat the names
                 for prop in t["function"]["parameters"].get("properties", {}).values():
                     prop.pop("title", None)
+            habit = await run_in_threadpool(usual, token)
             for _ in range(8):  # a cap, so a confused model cannot loop forever
-                system = SYSTEM
+                system = SYSTEM + habit
                 if p := session["pending"]:
                     system += f"\nPending confirmation id: {p['id']}. Yes count: {p['yes']}."
                 async for kind, value in ask_model([{"role": "system", "content": system}] + history, tools):
