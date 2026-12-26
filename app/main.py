@@ -58,7 +58,7 @@ def public(user: User) -> dict:
     return {f: getattr(user, f) for f in fields}
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"ok": True}  # no database call, so pings don't wake Neon
 
