@@ -104,7 +104,7 @@ async def ask_model(messages, tools):
     headers = {"Authorization": f"Bearer {os.getenv('LLM_API_KEY') or os.environ['GROQ_API_KEY']}"}
     text, calls = "", {}
     async with httpx.AsyncClient(timeout=60) as client:
-        for attempt in (1, 2):
+        for attempt in (1, 2, 3):
             async with client.stream("POST", LLM_URL, json=body, headers=headers) as response:
                 if response.status_code == 429:
                     wait = float(response.headers.get("retry-after", 60))
@@ -112,6 +112,9 @@ async def ask_model(messages, tools):
                         await asyncio.sleep(wait)
                         continue
                     raise RuntimeError(f"The free model limit is reached. Try again in {wait:.0f} seconds.")
+                if response.status_code in (500, 502, 503) and attempt < 3:
+                    await asyncio.sleep(2 * attempt)  # provider is busy: wait, then retry
+                    continue
                 if response.status_code != 200:
                     detail = (await response.aread()).decode()[:300]
                     raise RuntimeError(f"Model error {response.status_code}: {detail}")
