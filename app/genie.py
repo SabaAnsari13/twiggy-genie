@@ -95,7 +95,7 @@ def trim(history):
 async def ask_model(messages, tools):
     """Stream one model reply: ("text", piece) items, then ("done", full_message)."""
     body = {"model": MODEL, "messages": messages, "tools": tools, "stream": True,
-            "reasoning_effort": "low", "max_completion_tokens": 1000}
+            "reasoning_effort": "low", "max_completion_tokens": 1000, "temperature": 0.2}
     headers = {"Authorization": f"Bearer {os.getenv('LLM_API_KEY') or os.environ['GROQ_API_KEY']}"}
     text, calls = "", {}
     async with httpx.AsyncClient(timeout=60) as client:
