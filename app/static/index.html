@@ -10,6 +10,7 @@
 <body>
 <header>
   <h1>Twiggy Genie</h1>
+  <span id="clock"></span>
   <nav id="nav" hidden><button id="editProfile">Profile</button><button id="logout">Log out</button></nav>
 </header>
 
@@ -29,15 +30,28 @@
   <button type="button" id="switch"></button>
 </form>
 
+<div class="about">
+  <p><strong>Hungry? Your wish is my command.</strong><br>(Food wishes only. I can't do your taxes.)</p>
+  <p>Tell me what you're craving and I'll find it, add it to your cart and track it to your door. I remember your allergies, respect your diet and never order without a yes, unlike that one friend who "just ordered for everyone".</p>
+</div>
+
 <main id="app" hidden>
   <section class="chat">
     <div id="log" aria-live="polite"></div>
+    <div id="chips">
+      <button type="button">My usual</button>
+      <button type="button">Paneer dishes under Rs 300</button>
+      <button type="button">Where is my order?</button>
+    </div>
     <form id="composer">
       <input id="input" placeholder="Try: spicy paneer under Rs 300" maxlength="1000" autocomplete="off" required>
       <button class="primary">Send</button>
     </form>
   </section>
-  <aside><div class="slip"><h2>Your cart</h2><div id="cart"></div></div></aside>
+  <aside>
+    <div class="slip"><h2>Your cart</h2><div id="cart"></div></div>
+    <p class="about"><strong>Try asking</strong><br>"Veg dishes under Rs 300", "Order my usual" or "Where is my order?" Orders over Rs 2000 need two confirmations.</p>
+  </aside>
 </main>
 <script src="/static/app.js"></script>
 </body>

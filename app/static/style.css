@@ -37,3 +37,18 @@ aside { overflow:auto; }
 .total { font-weight:600; font-size:1.2rem; }
 .error { color:var(--red); }
 @media (max-width:760px) { main { grid-template-columns:1fr; grid-template-rows:1fr auto; padding:10px; gap:10px; } aside { max-height:32dvh; } }
+
+/* New theme. Delete everything from here down to get the old look back. */
+:root { --plum:#153d33; --bg:#f5f0e1; --ink:#1b241f; }
+#chips { display:flex; gap:8px; overflow-x:auto; padding-top:10px; }
+#chips button { white-space:nowrap; border-radius:99px; background:var(--paper); color:var(--plum); font-size:.9rem; }
+.thinking { align-self:flex-start; font-size:.9rem; color:var(--plum); }
+.thinking::after { content:" ●●●"; letter-spacing:3px; color:var(--marigold); animation:pulse 1s infinite alternate; }
+@keyframes pulse { from { opacity:.2; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .thinking::after { animation:none; } }
+
+body { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23153d33' stroke-opacity='.1' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 30h34a17 17 0 0 1-34 0zM24 22q-4-5 0-10M36 22q-4-5 0-10'/%3E%3Cpath d='M76 96q22 2 30-20q-12 16-30 12zM106 76q0-6 6-8'/%3E%3Ccircle cx='88' cy='30' r='12'/%3E%3Ccircle cx='88' cy='30' r='4'/%3E%3Cpath d='M18 96l24-14v28z'/%3E%3C/svg%3E"); }
+#clock { font-size:.85rem; margin-left:auto; margin-right:8px; }
+.about { max-width:360px; margin:auto auto 16px; padding:0 16px; text-align:center; font-size:.95rem; flex-shrink:0; }
+.about p { margin:6px 0; }
+#account[hidden] ~ .about { display:none; } /* hide it on the chat page */

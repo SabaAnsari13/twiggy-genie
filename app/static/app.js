@@ -126,14 +126,32 @@ function confirmCard(order) {
   add(card);
 }
 
+// Plain-English names for the tools: [while running, when done]
+const LABELS = {
+  search_restaurants: ["Searching restaurants", "Searched restaurants"],
+  get_menu: ["Reading the menu", "Read the menu"],
+  add_to_cart: ["Updating your cart", "Updated your cart"],
+  view_cart: ["Checking your cart", "Checked your cart"],
+  preview_order: ["Preparing your order", "Prepared your order"],
+  place_order: ["Placing your order", "Order placed"],
+  track_order: ["Tracking your order", "Tracked your order"],
+  cancel_order: ["Cancelling your order", "Order cancelled"],
+};
+
+for (const chip of $("chips").children) {
+  chip.onclick = () => { if (!$("composer").lastElementChild.disabled) send(chip.textContent); };
+}
+
 async function send(text) {
   const button = $("composer").lastElementChild;
   button.disabled = true;
   add(el("div", text, "bubble me"));
   let bubble = null;
   const rows = {};
+  const wait = add(el("div", "Genie is thinking", "thinking"));
 
   function handle(event) {
+    wait.remove();
     if (event.type === "text") {
       bubble ??= add(el("div", "", "bubble"));
       bubble.textContent += event.text;
@@ -141,18 +159,20 @@ async function send(text) {
     } else if (event.type === "tool") {
       bubble = null;
       const row = add(el("details"));
-      row.append(el("summary", `Running ${event.name}`), el("pre", event.args));
+      row.append(el("summary", (LABELS[event.name]?.[0] ?? event.name) + "…"), el("pre", event.args));
       rows[event.id] = row;
     } else if (event.type === "result") {
       const row = rows[event.id];
       row.className = event.ok ? "ok" : "failed";
-      row.firstChild.textContent = `${event.name} ${event.ok ? "done" : "did not run"}`;
+      row.firstChild.textContent = event.ok ? (LABELS[event.name]?.[1] ?? event.name) : `${event.name} did not run`;
       row.append(el("pre", JSON.stringify(event.data, null, 2)));
       if (event.ok && event.name === "preview_order") confirmCard(event.data);
       refreshCart();
     } else if (event.type === "error") {
       add(el("div", event.message, "bubble error"));
     }
+    // While a tool is working, or its result is being read, keep showing the indicator
+    if (event.type === "tool" || event.type === "result") add(wait);
   }
 
   try {
@@ -170,6 +190,7 @@ async function send(text) {
   } catch (error) {
     add(el("div", error.message, "bubble error"));
   }
+  wait.remove();
   button.disabled = false;
 }
 
@@ -181,3 +202,12 @@ $("composer").onsubmit = event => {
 };
 
 token ? showChat() : showForm("login");
+
+// Show India time, since restaurant hours are in IST
+function tick() {
+  $("clock").textContent = new Date().toLocaleString("en-IN",
+    { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short",
+      hour: "numeric", minute: "2-digit" }) + " IST";
+}
+tick();
+setInterval(tick, 10000); // refresh every 10 seconds
