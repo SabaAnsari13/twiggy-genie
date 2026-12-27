@@ -184,7 +184,9 @@ def usual(token):
                             .order_by(Order.placed_at.desc()).limit(10)).all()
         if not orders:
             return ""
-        note = f"\nThe user's latest order id is {orders[0].id}. Use it to track or cancel unless they name another."
+        recent = ", ".join(str(order.id) for order in orders[:3])
+        note = (f"\nThe user's recent order ids, newest first: {recent}. "
+               "For order status, call track_order for each of them. To cancel, ask which one if unclear.")
         counts = Counter(line["dish_id"] for order in orders for line in order.items)
         dish_id, times = counts.most_common(1)[0]
         if times >= 2:  # needs 2 orders to be a habit

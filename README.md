@@ -99,7 +99,8 @@ How to read this:
 - Search hides closed restaurants instead of saying they are closed.
 - Order status is shown when asked, not pushed live.
 - A reply can need several model calls, so multi-step requests are slower.
-- Genie keeps only your last 3 messages, to fit free model limits. Your latest order ID is read from the database, so tracking still works.
+- Genie keeps only your last 3 messages, to fit free model limits. Your 3 most recent
+order IDs are read from the database, so tracking still works.
 - Free model limits can make Genie ask you to wait.
 
 
