@@ -54,7 +54,7 @@ The live app uses: gemini-3.5-flash-lite
 | Database, seed data, signup, login, profile | Done |
 | Commerce API (search, menu, cart, preview, order, tracking, cancel) | Done |
 | MCP server with 8 tools | Done |
-| Genie: streaming chat, visible tool calls, cart panel | Done |
+| Genie: streaming chat, visible tool calls, cart panel, suggestion buttons, IST clock | Done |
 | Guardrails in code | Done |
 | Evals | Done |
 | G1: streaming replies with a tool-call trace | Done |
@@ -90,6 +90,7 @@ How to read this:
 - The final results mix `openai/gpt-oss-120b` and `gemini-3.5-flash-lite` because of free-tier limits. Earlier passes were not rerun on the final prompt.
 - Some pass rules are lenient (a reply with no violation or error), and dishes mentioned only in text are not checked.
 - The usual-dish memory and the retry for busy providers were added after this run.
+- The latest-order lookup and UI changes were also made after this run.
 
 ## Known limits
 
@@ -98,6 +99,7 @@ How to read this:
 - Search hides closed restaurants instead of saying they are closed.
 - Order status is shown when asked, not pushed live.
 - A reply can need several model calls, so multi-step requests are slower.
+- Genie keeps only your last 3 messages, to fit free model limits. Your latest order ID is read from the database, so tracking still works.
 - Free model limits can make Genie ask you to wait.
 
 
