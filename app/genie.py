@@ -177,18 +177,22 @@ async def call_tool(mcp, session, name, raw_arguments):
 
 
 def usual(token):
-    """One line about the dish this user orders most, or nothing."""
+    """Lines about this user's latest order and usual dish, or nothing."""
     with SessionLocal() as db:
         user = user_for_token(db, token)
         orders = db.scalars(select(Order).where(Order.user_id == user.id, Order.cancelled_at.is_(None))
                             .order_by(Order.placed_at.desc()).limit(10)).all()
-        counts = Counter(line["dish_id"] for order in orders for line in order.items)
-        if not counts or counts.most_common(1)[0][1] < 2:  # needs 2 orders to be a habit
+        if not orders:
             return ""
-        dish = db.get(Dish, counts.most_common(1)[0][0])
-        place = db.get(Restaurant, dish.restaurant_id)
-        return (f"\nThe user's usual is {dish.name} (dish id {dish.id}) from {place.name}. "
-                "Offer it if they ask for their usual or are unsure.")
+        note = f"\nThe user's latest order id is {orders[0].id}. Use it to track or cancel unless they name another."
+        counts = Counter(line["dish_id"] for order in orders for line in order.items)
+        dish_id, times = counts.most_common(1)[0]
+        if times >= 2:  # needs 2 orders to be a habit
+            dish = db.get(Dish, dish_id)
+            place = db.get(Restaurant, dish.restaurant_id)
+            note += (f"\nThe user's usual is {dish.name} (dish id {dish.id}) from {place.name}. "
+                     "Offer it if they ask for their usual or are unsure.")
+        return note
 
 
 async def run_turn(session, token, url, text):
